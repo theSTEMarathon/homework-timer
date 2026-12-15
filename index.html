@@ -1,0 +1,1556 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework Timer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+margin: 0;
+padding: 25px;
+background: #f5eee2;
+color: #292929;
+font-family: Poppins, sans-serif;
+}
+
+.app {
+max-width: 1100px;
+margin: auto;
+}
+
+header {
+background: #b9d9ff;
+border: 2px solid #292929;
+box-shadow: 6px 6px #292929;
+padding: 25px;
+transform: rotate(-1deg);
+margin-bottom: 35px;
+}
+
+header h1 {
+font-size: clamp(30px, 5vw, 44px);
+margin: 5px 0;
+}
+
+.hand {
+font-family: "Patrick Hand", cursive;
+}
+
+header p { margin: 5px 0; }
+
+.small-label {
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 2px;
+}
+
+.stats {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 15px;
+margin-bottom: 30px;
+}
+
+.stat {
+padding: 18px;
+border: 2px solid #292929;
+box-shadow: 4px 4px #292929;
+}
+
+.stat h2 {
+font-size: 32px;
+margin: 0;
+}
+
+.stat p { margin: 0; font-size: 13px; }
+
+.yellow { background: #fff09b; }
+.pink { background: #ffc5d5; }
+.blue { background: #b9dcff; }
+.green { background: #c5f0bd; }
+.white { background: #fffdf7; }
+
+.panel {
+background: white;
+border: 2px solid #292929;
+box-shadow: 5px 5px #292929;
+padding: 22px;
+margin-bottom: 30px;
+}
+
+h2.section-title {
+font-family: "Patrick Hand", cursive;
+font-size: 30px;
+margin-top: 0;
+}
+
+input, select {
+width: 100%;
+padding: 12px;
+margin: 7px 0 15px;
+border: 2px solid #292929;
+background: #fffdf7;
+font: inherit;
+}
+
+label {
+font-size: 13px;
+font-weight: 700;
+}
+
+button {
+cursor: pointer;
+border: 2px solid #292929;
+padding: 10px 15px;
+font: inherit;
+font-weight: 700;
+box-shadow: 3px 3px #292929;
+transition: .15s;
+}
+
+button:hover { transform: translateY(-2px); }
+
+.add-button {
+background: #b8edb9;
+width: 100%;
+}
+
+.notify-button { background: #ffcf70; }
+
+.mission {
+background: #fff09b;
+border: 2px solid #292929;
+padding: 20px;
+margin-bottom: 35px;
+transform: rotate(.7deg);
+}
+
+.mission h2 {
+font-family: "Patrick Hand", cursive;
+margin: 5px 0;
+font-size: 27px;
+}
+
+.progress-bg {
+height: 13px;
+background: #e5e5e5;
+border: 1px solid #292929;
+border-radius: 20px;
+overflow: hidden;
+}
+
+.progress-fill {
+height: 100%;
+width: 0%;
+background: #75c987;
+transition: width .3s;
+}
+
+.toolbar {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-bottom: 20px;
+}
+
+.filter {
+background: white;
+font-size: 13px;
+}
+
+.filter.active { background: #b9d9ff; }
+
+.notes {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+gap: 25px;
+}
+
+.note {
+padding: 20px;
+min-height: 210px;
+border: 2px solid #292929;
+box-shadow: 5px 5px #292929;
+position: relative;
+transform: rotate(-2deg);
+overflow-wrap: anywhere;
+}
+
+.note:nth-child(even) { transform: rotate(2deg); }
+.note:nth-child(3n) { transform: rotate(-1deg); }
+
+.note h3 {
+font-family: "Patrick Hand", cursive;
+font-size: 26px;
+margin: 10px 0;
+}
+
+.note p { font-size: 13px; }
+
+.tape {
+position: absolute;
+width: 65px;
+height: 19px;
+background: #ffffff85;
+top: -1px;
+left: 35%;
+transform: rotate(-5deg);
+}
+
+.priority {
+font-size: 11px;
+font-weight: 700;
+}
+
+.note-actions {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-top: 15px;
+}
+
+.note-actions button {
+font-size: 11px;
+padding: 7px;
+}
+
+.done { opacity: .55; }
+.done h3 { text-decoration: line-through; }
+
+.empty {
+font-family: "Patrick Hand", cursive;
+font-size: 23px;
+text-align: center;
+padding: 35px;
+}
+
+footer {
+font-family: "Patrick Hand", cursive;
+font-size: 21px;
+text-align: center;
+margin-top: 45px;
+}
+
+@media(max-width: 550px) {
+body { padding: 15px; }
+.stats { gap: 9px; }
+.stat { padding: 12px; }
+.stat h2 { font-size: 25px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="small-label">✎ YOUR STUDY SURVIVAL KIT</div>
+<h1>📚 Homework Timer</h1>
+<p class="hand" style="font-size:22px">
+Messy desk. Clear mind. Get it DONE!
+</p>
+<p id="today"></p>
+</header>
+
+<div class="stats">
+<div class="stat yellow">
+<h2 id="todoCount">0</h2>
+<p>📝 To do</p>
+</div>
+<div class="stat green">
+<h2 id="doneCount">0</h2>
+<p>✅ Completed</p>
+</div>
+<div class="stat pink">
+<h2 id="urgentCount">0</h2>
+<p>🚨 Urgent</p>
+</div>
+</div>
+
+<div class="mission">
+<div class="small-label">📌 TODAY'S MISSION</div>
+<h2 id="missionTitle">Your homework journey starts here!</h2>
+<p id="missionText">Add homework to see your next task.</p>
+</div>
+
+<div class="panel">
+<h2 class="section-title">📎 Add homework</h2>
+
+<form id="homeworkForm">
+<label>Subject</label>
+<input id="subject" placeholder="e.g. Mathematics" required maxlength="60">
+
+<label>Homework task</label>
+<input id="task" placeholder="e.g. Complete exercises 1–10" required maxlength="120">
+
+<label>Due date</label>
+<input id="dueDate" type="date" required>
+
+<label>Priority</label>
+<select id="priority">
+<option value="Normal">Normal</option>
+<option value="High">High</option>
+<option value="Low">Low</option>
+</select>
+
+<button class="add-button" type="submit">
++ Add to my sticky notes ✏️
+</button>
+</form>
+
+<hr style="border:1px dashed #aaa; margin:20px 0">
+
+<button class="notify-button" id="notifyButton">
+🔔 Enable notifications
+</button>
+
+<p id="notificationStatus" class="hand">
+Allow notifications to receive deadline reminders!
+</p>
+</div>
+
+<div class="panel">
+<h2 class="section-title">📊 My progress</h2>
+<div class="progress-bg">
+<div class="progress-fill" id="progressBar"></div>
+</div>
+<p id="progressText">0% completed</p>
+</div>
+
+<h2 class="section-title">📝 My messy homework desk</h2>
+
+<div class="toolbar">
+<button class="filter active" data-filter="all">All</button>
+<button class="filter" data-filter="pending">To do</button>
+<button class="filter" data-filter="completed">Completed</button>
+</div>
+
+<div class="notes" id="notes"></div>
+
+<footer>
+✨ You've got this! One task at a time. ✨
+<p style="font-size:15px">Made for students who have 100 things to do!</p>
+</footer>
+
+</div>
+
+<script>
+const STORAGE_KEY = "homeworkTimerTasksV2";
+
+let homework = JSON.parse(
+localStorage.getItem(STORAGE_KEY) || "[]"
+);
+
+let currentFilter = "all";
+
+const colours = ["yellow", "pink", "blue", "green"];
+
+const $ = id => document.getElementById(id);
+
+function localDate(date = new Date()) {
+const d = new Date(date);
+d.setHours(0, 0, 0, 0);
+return d;
+}
+
+function dateString(date) {
+const d = new Date(date);
+return [
+d.getFullYear(),
+String(d.getMonth() + 1).padStart(2, "0"),
+String(d.getDate()).padStart(2, "0")
+].join("-");
+}
+
+function daysUntil(date) {
+const due = localDate(new Date(date + "T00:00:00"));
+return Math.round((due - localDate()) / 86400000);
+}
+
+function save() {
+localStorage.setItem(
+STORAGE_KEY,
+JSON.stringify(homework)
+);
+}
+
+function escapeHTML(value) {
+return String(value).replace(/[&<>"']/g, char => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;"
+})[char]);
+}
+
+// ADD HOMEWORK
+$("homeworkForm").addEventListener("submit", function(e) {
+e.preventDefault();
+
+const subject = $("subject").value.trim();
+const task = $("task").value.trim();
+const dueDate = $("dueDate").value;
+
+if (!subject || !task || !dueDate) return;
+
+if (daysUntil(dueDate) < 0) {
+alert("Please choose a future due date!");
+return;
+}
+
+homework.push({
+id: crypto.randomUUID(),
+subject,
+task,
+dueDate,
+priority: $("priority").value,
+completed: false,
+reminded: false
+});
+
+save();
+this.reset();
+render();
+checkReminders();
+});
+
+// NOTIFICATIONS
+async function enableNotifications() {
+if (!("Notification" in window)) {
+$("notificationStatus").textContent =
+"Your browser does not support notifications.";
+return;
+}
+
+try {
+const permission = await Notification.requestPermission();
+
+$("notificationStatus").textContent =
+permission === "granted"
+? "🔔 Notifications enabled! You're all set."
+: "Notifications are blocked. Check your browser settings.";
+
+checkReminders();
+} catch {
+$("notificationStatus").textContent =
+"Could not enable notifications.";
+}
+}
+
+$("notifyButton").addEventListener("click", enableNotifications);
+
+function checkReminders() {
+if (!("Notification" in window) ||
+Notification.permission !== "granted") return;
+
+let changed = false;
+
+homework.forEach(item => {
+if (item.completed || item.reminded) return;
+
+const days = daysUntil(item.dueDate);
+
+// Remind when the assignment is exactly 2 days away.
+// If the app was closed, catch up when reopened before the deadline.
+if (days === 2) {
+try {
+new Notification("📚 Homework Timer Reminder!", {
+body: `${item.subject}: ${item.task} is due in 2 days!`,
+tag: item.id
+});
+
+item.reminded = true;
+changed = true;
+} catch (error) {
+console.log("Notification unavailable", error);
+}
+}
+});
+
+if (changed) save();
+}
+
+// HOMEWORK ACTIONS
+function completeTask(id) {
+const item = homework.find(h => h.id === id);
+if (!item) return;
+
+item.completed = !item.completed;
+save();
+render();
+}
+
+function deleteTask(id) {
+if (!confirm("Delete this homework note?")) return;
+
+homework = homework.filter(h => h.id !== id);
+save();
+render();
+}
+
+// FILTER BUTTONS
+document.querySelectorAll(".filter").forEach(button => {
+button.addEventListener("click", () => {
+currentFilter = button.dataset.filter;
+
+document.querySelectorAll(".filter").forEach(b =>
+b.classList.toggle("active", b === button)
+);
+
+render();
+});
+});
+
+// UPDATE DASHBOARD
+function render() {
+const pending = homework.filter(h => !h.completed);
+const completed = homework.filter(h => h.completed);
+
+const urgent = pending.filter(h =>
+daysUntil(h.dueDate) <= 2
+);
+
+$("todoCount").textContent = pending.length;
+$("doneCount").textContent = completed.length;
+$("urgentCount").textContent = urgent.length;
+
+const total = homework.length;
+const percent = total
+? Math.round(completed.length / total * 100)
+: 0;
+
+$("progressBar").style.width = percent + "%";
+$("progressText").textContent = percent + "% completed";
+
+// Find the next unfinished task
+const next = [...pending].sort((a, b) =>
+a.dueDate.localeCompare(b.dueDate)
+)[0];
+
+if (next) {
+$("missionTitle").textContent = next.task;
+$("missionText").textContent =
+next.subject + " • " +
+(daysUntil(next.dueDate) === 0
+? "Due today!"
+: daysUntil(next.dueDate) + " days remaining");
+} else {
+$("missionTitle").textContent =
+total ? "Everything is completed! 🎉" : "Ready to get started?";
+$("missionText").textContent =
+total ? "Enjoy your free time!" : "Add your first homework task.";
+}
+
+let visible = homework.filter(item => {
+if (currentFilter === "pending") return !item.completed;
+if (currentFilter === "completed") return item.completed;
+return true;
+});
+
+visible.sort((a, b) =>
+a.dueDate.localeCompare(b.dueDate)
+);
+
+$("notes").innerHTML = "";
+
+if (!visible.length) {
+$("notes").innerHTML =
+'<div class="empty">No sticky notes here! ✏️</div>';
+return;
+}
+
+visible.forEach((item, index) => {
+const days = daysUntil(item.dueDate);
+
+let deadline = days < 0
+? "⚠️ Overdue"
+: days === 0
+? "🚨 Due today!"
+: days === 1
+? "⏰ Due tomorrow!"
+: `📅 ${days} days left`;
+
+const priority = {
+High: "🔴 HIGH PRIORITY",
+Normal: "🟡 NORMAL",
+Low: "🟢 LOW PRIORITY"
+}[item.priority];
+
+const note = document.createElement("article");
+
+note.className =
+`note ${colours[index % colours.length]}` +
+(item.completed ? " done" : "");
+
+note.innerHTML = `
+<div class="tape"></div>
+<div class="small-label">📎 ${escapeHTML(item.subject)}</div>
+<h3>${escapeHTML(item.task)}</h3>
+<p>📅 Due: ${new Date(
+item.dueDate + "T00:00:00"
+).toLocaleDateString()}</p>
+<p><strong>${item.completed ? "🎉 Completed!" : deadline}</strong></p>
+<div class="priority">${priority}</div>
+<div class="note-actions">
+<button class="done-btn">
+${item.completed ? "↩ Undo" : "✓ Done"}
+</button>
+<button class="delete-btn">🗑 Delete</button>
+</div>
+`;
+
+note.querySelector(".done-btn").onclick =
+() => completeTask(item.id);
+
+note.querySelector(".delete-btn").onclick =
+() => deleteTask(item.id);
+
+$("notes").appendChild(note);
+});
+}
+
+// START APP
+$("today").textContent = new Date().toDateString();
+$("dueDate").min = dateString(new Date());
+
+render();
+checkReminders();
+
+// Check periodically while the app is open
+setInterval(checkReminders, 30000);
+
+// Check again when the user returns to the tab
+document.addEventListener("visibilitychange", () => {
+if (!document.hidden) {
+checkReminders();
+render();
+}
+});
+</script>
+</body>
+</html>
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f9e8ee">
+<title>Homework Timer ♡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+--pink:#ffcbd9;
+--yellow:#fff09b;
+--blue:#c5ddff;
+--green:#c9efc1;
+--paper:#fffaf3;
+--ink:#37313a;
+}
+
+* { box-sizing:border-box; }
+
+body {
+margin:0;
+background:#f4eee7;
+color:var(--ink);
+font-family:Poppins,sans-serif;
+}
+
+button,input,select {
+font:inherit;
+}
+
+button {
+cursor:pointer;
+border:2px solid var(--ink);
+background:white;
+padding:10px 14px;
+border-radius:10px;
+font-weight:700;
+box-shadow:3px 3px var(--ink);
+}
+
+button:active {
+transform:translate(2px,2px);
+box-shadow:1px 1px var(--ink);
+}
+
+.app {
+max-width:1000px;
+margin:auto;
+padding:20px 20px 100px;
+}
+
+header {
+background:var(--pink);
+border:2px solid var(--ink);
+border-radius:18px;
+padding:22px;
+transform:rotate(-1deg);
+box-shadow:5px 5px var(--ink);
+margin-bottom:30px;
+}
+
+.logo {
+font-size:12px;
+letter-spacing:3px;
+font-weight:800;
+}
+
+header h1 {
+font-size:clamp(30px,6vw,46px);
+margin:8px 0;
+}
+
+.hand {
+font-family:"Patrick Hand",cursive;
+}
+
+header p {
+margin:0;
+}
+
+.section {
+display:none;
+animation:appear .2s ease;
+}
+
+.section.active { display:block; }
+
+@keyframes appear {
+from {opacity:0;transform:translateY(5px)}
+to {opacity:1;transform:translateY(0)}
+}
+
+h2 {
+font-family:"Patrick Hand",cursive;
+font-size:30px;
+}
+
+.panel {
+background:white;
+padding:20px;
+border:2px solid var(--ink);
+border-radius:14px;
+box-shadow:4px 4px var(--ink);
+margin-bottom:25px;
+}
+
+.stats {
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+margin-bottom:25px;
+}
+
+.stat {
+padding:15px;
+border:2px solid var(--ink);
+border-radius:12px;
+box-shadow:3px 3px var(--ink);
+}
+
+.stat strong {
+display:block;
+font-size:26px;
+}
+
+.stat span {font-size:12px}
+
+.pink {background:var(--pink)}
+.yellow {background:var(--yellow)}
+.blue {background:var(--blue)}
+.green {background:var(--green)}
+
+input,select {
+width:100%;
+padding:12px;
+border:2px solid var(--ink);
+border-radius:9px;
+background:var(--paper);
+margin:7px 0 15px;
+}
+
+label {
+font-size:13px;
+font-weight:700;
+}
+
+.add {
+background:var(--green);
+width:100%;
+}
+
+.notes {
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.note {
+padding:20px;
+min-height:190px;
+border:2px solid var(--ink);
+border-radius:4px;
+box-shadow:4px 4px var(--ink);
+position:relative;
+transform:rotate(-2deg);
+overflow-wrap:anywhere;
+}
+
+.note:nth-child(even) {transform:rotate(2deg)}
+
+.note h3 {
+font-family:"Patrick Hand",cursive;
+font-size:25px;
+}
+
+.note p {font-size:13px}
+
+.note.done {opacity:.55}
+.note.done h3 {text-decoration:line-through}
+
+.note button {
+font-size:11px;
+padding:7px;
+margin:3px;
+}
+
+.tape {
+position:absolute;
+top:-2px;
+left:35%;
+width:65px;
+height:17px;
+background:#ffffff9c;
+transform:rotate(-5deg);
+}
+
+.mission {
+background:var(--yellow);
+padding:20px;
+border:2px solid var(--ink);
+border-radius:12px;
+margin-bottom:25px;
+transform:rotate(.5deg);
+}
+
+.mission h3 {
+font-family:"Patrick Hand",cursive;
+font-size:25px;
+margin:7px 0;
+}
+
+.progress {
+height:12px;
+background:#eee;
+border:1px solid var(--ink);
+border-radius:20px;
+overflow:hidden;
+}
+
+.progress div {
+height:100%;
+background:#79c98a;
+width:0%;
+transition:.3s;
+}
+
+.tabs {
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+display:flex;
+justify-content:space-around;
+padding:12px 4px;
+background:#fffaf3;
+border-top:2px solid var(--ink);
+z-index:10;
+}
+
+.tabs button {
+background:transparent;
+box-shadow:none;
+border:0;
+font-size:11px;
+padding:7px 5px;
+}
+
+.tabs button.active {
+background:var(--pink);
+border:1px dashed var(--ink);
+}
+
+.timer {
+text-align:center;
+background:var(--blue);
+padding:30px 15px;
+border:2px solid var(--ink);
+border-radius:16px;
+box-shadow:4px 4px var(--ink);
+}
+
+.timer-number {
+font-size:clamp(55px,15vw,85px);
+font-weight:800;
+letter-spacing:-4px;
+}
+
+.timer button {margin:5px}
+
+.calendar {
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:6px;
+}
+
+.day {
+min-height:90px;
+background:var(--yellow);
+border:1px solid var(--ink);
+border-radius:8px;
+padding:5px;
+text-align:center;
+font-size:11px;
+overflow-wrap:anywhere;
+}
+
+.day.today {background:var(--pink);border:2px solid var(--ink)}
+.day small {display:block;font-size:10px}
+
+.day-name {
+text-align:center;
+font-size:11px;
+font-weight:700;
+padding:5px 0;
+}
+
+.reminder {
+background:var(--green);
+padding:15px;
+border:2px dashed var(--ink);
+border-radius:12px;
+margin-bottom:20px;
+}
+
+.muted {font-size:12px;color:#706875}
+
+.empty {
+text-align:center;
+padding:25px;
+font-family:"Patrick Hand",cursive;
+font-size:23px;
+}
+
+footer {
+text-align:center;
+margin-top:35px;
+font-family:"Patrick Hand",cursive;
+font-size:20px;
+}
+
+@media(max-width:500px) {
+.app {padding:14px 14px 100px}
+.stat {padding:10px}
+.stat strong {font-size:22px}
+.day {min-height:75px;padding:3px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="logo">✎ YOUR LITTLE STUDY SPACE</div>
+<h1>homework timer ♡</h1>
+<p class="hand" style="font-size:22px">
+romanticising getting your homework done!
+</p>
+<p class="muted" id="today"></p>
+</header>
+
+<!-- HOME -->
+<section class="section active" id="home">
+
+<div class="stats">
+<div class="stat pink">
+<strong id="todo">0</strong>
+<span>📝 To do</span>
+</div>
+<div class="stat green">
+<strong id="done">0</strong>
+<span>✨ Done</span>
+</div>
+<div class="stat yellow">
+<strong id="urgent">0</strong>
+<span>⏰ Urgent</span>
+</div>
+</div>
+
+<div class="mission">
+<div class="logo">📌 YOUR NEXT MISSION</div>
+<h3 id="mission">Your study journey starts here!</h3>
+<p id="missionInfo" class="muted">
+Add some homework to get started.
+</p>
+</div>
+
+<div class="panel">
+<h2>✏️ Add homework</h2>
+
+<form id="homeworkForm">
+<label>Subject</label>
+<input id="subject" placeholder="Mathematics..." required maxlength="60">
+
+<label>Homework task</label>
+<input id="task" placeholder="Complete exercises 1–10..." required maxlength="120">
+
+<label>Deadline</label>
+<input id="due" type="date" required>
+
+<label>Estimated study time (minutes)</label>
+<input id="duration" type="number" value="30" min="5" max="600" required>
+
+<label>Priority</label>
+<select id="priority">
+<option>Normal</option>
+<option>High</option>
+<option>Low</option>
+</select>
+
+<button class="add" type="submit">
++ Add sticky note ♡
+</button>
+</form>
+</div>
+
+<div class="reminder">
+<strong>🔔 Two-day reminder system</strong>
+<p class="muted">
+We'll remind you two days before each homework deadline.
+</p>
+<button id="notify">Enable notifications</button>
+<p id="notifyStatus" class="muted"></p>
+</div>
+
+<h2>📎 My homework desk</h2>
+<div id="notes" class="notes"></div>
+
+<div class="panel" style="margin-top:30px">
+<h2>🌷 My progress</h2>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="progressText" class="muted">0% completed</p>
+</div>
+</section>
+
+<!-- SMART PLANNER -->
+<section class="section" id="planner">
+<h2>🧠 Smart study planner</h2>
+
+<div class="panel yellow">
+<h3 class="hand">What should I work on?</h3>
+<p class="muted">
+Your next tasks are sorted by their deadlines.
+Start with the most urgent unfinished assignment.
+</p>
+</div>
+
+<div id="studyPlan"></div>
+</section>
+
+<!-- FOCUS TIMER -->
+<section class="section" id="focus">
+<h2>⏳ Focus corner</h2>
+
+<div class="timer">
+<div class="hand">ONE TASK AT A TIME ♡</div>
+<div class="timer-number" id="clock">25:00</div>
+<p id="timerStatus">Ready to focus?</p>
+
+<button id="start">▶ Start</button>
+<button id="pause">Ⅱ Pause</button>
+<button id="reset">↺ Reset</button>
+
+<hr style="margin:25px 0;border:1px dashed #777">
+
+<label>Choose session length</label>
+<select id="sessionLength">
+<option value="25">25 minutes</option>
+<option value="15">15 minutes</option>
+<option value="30">30 minutes</option>
+<option value="45">45 minutes</option>
+<option value="50">50 minutes</option>
+</select>
+
+<p class="muted">
+Sound alert plays when your session ends.
+</p>
+<button id="soundTest">🔊 Test sound</button>
+</div>
+</section>
+
+<!-- WEEKLY CALENDAR -->
+<section class="section" id="calendarSection">
+<h2>📅 Weekly calendar</h2>
+
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button id="previousWeek">←</button>
+<strong id="weekLabel">This week</strong>
+<button id="nextWeek">→</button>
+</div>
+
+<div class="calendar" id="calendar"
+style="margin-top:20px"></div>
+</div>
+
+<div class="panel">
+<h3 class="hand">📌 Selected day</h3>
+<div id="selectedDay">Choose a date to see homework.</div>
+</div>
+</section>
+
+<footer>
+made with ♡ and a little academic chaos
+</footer>
+</div>
+
+<nav class="tabs">
+<button class="active" data-tab="home">🏠<br>Home</button>
+<button data-tab="planner">🧠<br>Planner</button>
+<button data-tab="focus">⏳<br>Focus</button>
+<button data-tab="calendarSection">📅<br>Calendar</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const KEY = "homeworkTimerV3";
+
+let tasks = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+let currentWeek = new Date();
+let selectedDate = new Date();
+
+let seconds = 25 * 60;
+let timerInterval = null;
+let running = false;
+
+// DATE HELPERS
+function startOfDay(date) {
+const d = new Date(date);
+d.setHours(0,0,0,0);
+return d;
+}
+
+function dateKey(date) {
+const d = new Date(date);
+return [
+d.getFullYear(),
+String(d.getMonth()+1).padStart(2,"0"),
+String(d.getDate()).padStart(2,"0")
+].join("-");
+}
+
+function daysLeft(value) {
+const due = startOfDay(new Date(value+"T00:00:00"));
+return Math.round((due-startOfDay(new Date()))/86400000);
+}
+
+function save() {
+localStorage.setItem(KEY,JSON.stringify(tasks));
+}
+
+function safe(value) {
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+$("today").textContent = new Date().toDateString();
+$("due").min = dateKey(new Date());
+
+// NAVIGATION
+document.querySelectorAll(".tabs button").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll(".tabs button").forEach(b=>
+b.classList.toggle("active",b===button)
+);
+
+document.querySelectorAll(".section").forEach(s=>
+s.classList.toggle("active",s.id===button.dataset.tab)
+);
+
+if(button.dataset.tab==="calendarSection") renderCalendar();
+if(button.dataset.tab==="planner") renderPlanner();
+});
+});
+
+// ADD HOMEWORK
+$("homeworkForm").addEventListener("submit",e=>{
+e.preventDefault();
+
+const due = $("due").value;
+
+if(daysLeft(due)<0) {
+alert("Please select a future deadline.");
+return;
+}
+
+tasks.push({
+id:crypto.randomUUID(),
+subject:$("subject").value.trim(),
+task:$("task").value.trim(),
+due,
+duration:Number($("duration").value),
+priority:$("priority").value,
+completed:false,
+reminded:false
+});
+
+save();
+e.target.reset();
+$("duration").value=30;
+render();
+});
+
+// HOMEWORK ACTIONS
+function finish(id) {
+const t=tasks.find(x=>x.id===id);
+if(!t)return;
+t.completed=!t.completed;
+save();
+render();
+}
+
+function remove(id) {
+if(!confirm("Delete this homework?"))return;
+tasks=tasks.filter(x=>x.id!==id);
+save();
+render();
+}
+
+// HOME DASHBOARD
+function render() {
+const pending=tasks.filter(t=>!t.completed);
+const completed=tasks.filter(t=>t.completed);
+
+$("todo").textContent=pending.length;
+$("done").textContent=completed.length;
+$("urgent").textContent=pending.filter(t=>daysLeft(t.due)<=2).length;
+
+const percent=tasks.length
+?Math.round(completed.length/tasks.length*100):0;
+
+$("progressBar").style.width=percent+"%";
+$("progressText").textContent=percent+"% completed";
+
+const next=[...pending].sort((a,b)=>a.due.localeCompare(b.due))[0];
+
+$("mission").textContent=next?next.task:
+tasks.length?"Everything done! 🎉":"Your study journey starts here!";
+
+$("missionInfo").textContent=next
+?next.subject+" • "+daysLeft(next.due)+" days left"
+:"Add homework to get your next mission.";
+
+const colours=["yellow","pink","blue","green"];
+
+const sorted=[...tasks].sort((a,b)=>a.due.localeCompare(b.due));
+
+$("notes").innerHTML=sorted.length?sorted.map((t,i)=>{
+const days=daysLeft(t.due);
+
+const deadline=days<0?"Overdue":
+days===0?"Due today!":
+days===1?"Due tomorrow!":
+days+" days left";
+
+return `
+<article class="note ${colours[i%4]} ${t.completed?"done":""}">
+<div class="tape"></div>
+<strong>📎 ${safe(t.subject)}</strong>
+<h3>${safe(t.task)}</h3>
+<p>📅 ${new Date(t.due+"T00:00:00").toLocaleDateString()}</p>
+<p>⏰ ${t.completed?"Completed!":deadline}</p>
+<p>⭐ ${safe(t.priority)} priority</p>
+<p>⌛ ${t.duration} minutes estimated</p>
+<button onclick="finish('${t.id}')">
+${t.completed?"Undo":"✓ Done"}
+</button>
+<button onclick="remove('${t.id}')">🗑 Delete</button>
+</article>`;
+}).join(""):'<div class="empty">No notes yet! Add your first homework ✏️</div>';
+
+renderPlanner();
+}
+
+// SMART PLANNER
+function renderPlanner() {
+const pending=tasks.filter(t=>!t.completed)
+.sort((a,b)=>{
+const priority={High:0,Normal:1,Low:2};
+const dateDifference=daysLeft(a.due)-daysLeft(b.due);
+return dateDifference || priority[a.priority]-priority[b.priority];
+});
+
+if(!pending.length) {
+$("studyPlan").innerHTML=
+'<div class="empty">Your study desk is clear! 🎉</div>';
+return;
+}
+
+$("studyPlan").innerHTML=pending.map((t,i)=>{
+const days=daysLeft(t.due);
+
+return `
+<div class="panel ${["pink","yellow","blue","green"][i%4]}">
+<strong>${i===0?"⭐ START HERE": "📌 NEXT TASK"}</strong>
+<h3 class="hand">${safe(t.subject)}: ${safe(t.task)}</h3>
+<p class="muted">Due in ${days} days</p>
+<p class="muted">Suggested study session: ${Math.min(t.duration,25)} minutes</p>
+<button onclick="startStudy()">Start focusing →</button>
+</div>`;
+}).join("");
+}
+
+function startStudy() {
+showTab("focus");
+if(!running) startTimer();
+}
+
+function showTab(id) {
+document.querySelectorAll(".section").forEach(s=>
+s.classList.toggle("active",s.id===id)
+);
+document.querySelectorAll(".tabs button").forEach(b=>
+b.classList.toggle("active",b.dataset.tab===id)
+);
+}
+
+// FOCUS TIMER
+function updateClock() {
+const m=Math.floor(seconds/60);
+const s=seconds%60;
+$("clock").textContent=
+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function playSound() {
+try {
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+[660,880,660].forEach((freq,i)=>{
+const oscillator=ctx.createOscillator();
+const gain=ctx.createGain();
+oscillator.frequency.value=freq;
+oscillator.connect(gain);
+gain.connect(ctx.destination);
+const time=ctx.currentTime+i*.22;
+gain.gain.setValueAtTime(.15,time);
+gain.gain.exponentialRampToValueAtTime(.001,time+.18);
+oscillator.start(time);
+oscillator.stop(time+.2);
+});
+} catch(e) {
+console.log("Sound unavailable",e);
+}
+}
+
+function startTimer() {
+if(running)return;
+if(seconds<=0) {
+seconds=Number($("sessionLength").value)*60;
+}
+
+running=true;
+$("timerStatus").textContent="Focus time! You've got this ✨";
+
+timerInterval=setInterval(()=>{
+seconds--;
+updateClock();
+
+if(seconds<=0) {
+clearInterval(timerInterval);
+timerInterval=null;
+running=false;
+$("timerStatus").textContent="Session complete! Take a break ♡";
+playSound();
+}
+},1000);
+}
+
+function pauseTimer() {
+clearInterval(timerInterval);
+timerInterval=null;
+running=false;
+$("timerStatus").textContent="Paused. Take your time.";
+}
+
+function resetTimer() {
+pauseTimer();
+seconds=Number($("sessionLength").value)*60;
+updateClock();
+$("timerStatus").textContent="Ready to focus?";
+}
+
+$("start").onclick=startTimer;
+$("pause").onclick=pauseTimer;
+$("reset").onclick=resetTimer;
+$("soundTest").onclick=playSound;
+
+$("sessionLength").onchange=resetTimer;
+
+// WEEKLY CALENDAR
+function mondayOf(date) {
+const d=startOfDay(date);
+const offset=(d.getDay()+6)%7;
+d.setDate(d.getDate()-offset);
+return d;
+}
+
+function renderCalendar() {
+const monday=mondayOf(currentWeek);
+const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+$("weekLabel").textContent=
+monday.toLocaleDateString(undefined,{month:"short",day:"numeric"})+
+" – "+new Date(monday.getTime()+6*86400000)
+.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+
+$("calendar").innerHTML=names.map(n=>
+`<div class="day-name">${n}</div>`
+).join("");
+
+for(let i=0;i<7;i++) {
+const d=new Date(monday);
+d.setDate(d.getDate()+i);
+const key=dateKey(d);
+const matching=tasks.filter(t=>t.due===key);
+const today=key===dateKey(new Date());
+
+const cell=document.createElement("button");
+cell.className="day"+(today?" today":"");
+cell.innerHTML=`
+<strong>${d.getDate()}</strong>
+<small>${matching.length?matching.length+" task(s)":"—"}</small>
+`;
+
+cell.onclick=()=>{
+selectedDate=new Date(d);
+renderSelectedDay();
+};
+
+$("calendar").appendChild(cell);
+}
+
+renderSelectedDay();
+}
+
+function renderSelectedDay() {
+const key=dateKey(selectedDate);
+const matching=tasks.filter(t=>t.due===key);
+
+$("selectedDay").innerHTML=
+`<strong>${selectedDate.toDateString()}</strong>`+
+(matching.length
+?matching.map(t=>`
+<p>📎 ${safe(t.subject)} — ${safe(t.task)}
+${t.completed?"✓":""}</p>`).join("")
+:'<p class="muted">No homework due on this day!</p>');
+}
+
+$("previousWeek").onclick=()=>{
+currentWeek.setDate(currentWeek.getDate()-7);
+renderCalendar();
+};
+
+$("nextWeek").onclick=()=>{
+currentWeek.setDate(currentWeek.getDate()+7);
+renderCalendar();
+};
+
+// TWO-DAY NOTIFICATIONS ONLY
+async function enableNotifications() {
+if(!("Notification" in window)) {
+$("notifyStatus").textContent="Notifications aren't supported here.";
+return;
+}
+
+try {
+const permission=await Notification.requestPermission();
+$("notifyStatus").textContent=permission==="granted"
+?"🔔 Notifications enabled!"
+:"Notifications were not enabled.";
+
+checkNotifications();
+} catch(e) {
+$("notifyStatus").textContent="Could not enable notifications.";
+}
+}
+
+$("notify").onclick=enableNotifications;
+
+function checkNotifications() {
+if(!("Notification" in window) ||
+Notification.permission!=="granted")return;
+
+let changed=false;
+
+tasks.forEach(t=>{
+if(t.completed||t.reminded)return;
+
+// Notify exactly two calendar days before the deadline.
+if(daysLeft(t.due)===2) {
+try {
+new Notification("Homework Timer ♡",{
+body:t.subject+": "+t.task+" is due in 2 days!",
+tag:"homework-"+t.id
+});
+
+t.reminded=true;
+changed=true;
+} catch(e) {
+console.log(e);
+}
+}
+});
+
+if(changed)save();
+}
+
+// INITIALISE
+render();
+updateClock();
+checkNotifications();
+
+setInterval(checkNotifications,60000);
+
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden) {
+render();
+checkNotifications();
+}
+});
+</script>
+</body>
+</html>
+
+
+
